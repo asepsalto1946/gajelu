@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEBULA CORE | MASTER MODDER AL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --purple: #8a2be2; --blue: #00d2ff; --dark: #05010a; }
+        body { background: #000; margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center; font-family: 'JetBrains Mono', monospace; overflow: hidden; }
+        body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%); background-size: 100% 3px; z-index: 100; pointer-events: none; }
+        .complex-panel { position: relative; width: 320px; background: rgba(10, 5, 20, 0.98); border: 1px solid var(--purple); border-radius: 15px; box-shadow: 0 0 25px var(--purple); overflow: hidden; }
+        .star-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.8; z-index: 1; }
+        .inner-frame { position: relative; z-index: 10; padding: 25px; }
+        
+        /* FIX FOTO: Ganti Video jadi Frame Foto */
+        .img-container { width: 100%; height: 180px; border-radius: 10px; border: 1px solid var(--purple); overflow: hidden; margin-bottom: 15px; }
+        .img-source { width: 100%; height: 100%; object-fit: cover; }
+
+        .glow-text { color: #fff; text-shadow: 0 0 10px var(--purple), 0 0 20px var(--purple); text-align: center; font-family: 'Orbitron'; font-size: 18px; margin: 15px 0; }
+        .glow-blue { color: var(--blue); text-shadow: 0 0 8px var(--blue); }
+        .neon-field { width: 100%; background: rgba(0,0,0,0.8); border: 1px solid #333; padding: 12px; color: #fff; border-radius: 8px; margin-bottom: 12px; font-size: 11px; box-sizing: border-box; outline: none; }
+        .payload-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .pl-btn { background: #111; border: 1px solid var(--purple); color: #fff; padding: 10px; border-radius: 5px; font-size: 10px; cursor: pointer; }
+        .pl-btn.active { background: var(--purple); box-shadow: 0 0 15px var(--purple); }
+        .btn-main-glow { width: 100%; background: var(--purple); border: none; color: #fff; padding: 15px; border-radius: 10px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; box-shadow: 0 0 15px var(--purple); }
+        .terminal-box { background: #000; color: #0f0; padding: 10px; font-size: 9px; height: 60px; margin-top: 15px; border: 1px solid #222; overflow-y: auto; }
+        .status-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .pfp-img { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--blue); object-fit: cover; box-shadow: 0 0 10px var(--blue); }
+    </style>
+</head>
+<body>
+    <div id="login-screen" class="complex-panel">
+        <canvas class="star-canvas"></canvas>
+        <div class="inner-frame">
+            <div class="img-container">
+                <img src="https://i.pinimg.com/736x/21/2e/43/212e431876d758f844432d0c144a2732.jpg" class="img-source">
+            </div>
+            <h1 class="glow-text">SYSTEM AUTH</h1>
+            <input type="text" id="username" class="neon-field" placeholder="ACCESS_ID">
+            <input type="password" id="password" class="neon-field" placeholder="CRYPT_KEY">
+            <button class="btn-main-glow" onclick="kernel.login()">AUTHORIZE</button>
+        </div>
+    </div>
+
+    <div id="main-dashboard" class="complex-panel" style="display: none;">
+        <canvas class="star-canvas"></canvas>
+        <div class="inner-frame">
+            <div class="status-header">
+                <img src="https://i.pinimg.com/736x/8a/c5/4b/8ac54b8a24b122e1a3b8363636363636.jpg" class="pfp-img">
+                <div class="info-text">
+                    <p class="glow-blue" style="margin:0; font-size:12px;">Master Modder AL</p>
+                    <p style="color:#0f0; margin:0; font-size:9px;">🟢 KERNEL: ACTIVE</p>
+                </div>
+            </div>
+            <div class="scroll-wrapper">
+                <p class="glow-blue" style="font-size:10px;">SENDER MANUAL</p>
+                <input type="number" id="senderNum" class="neon-field" placeholder="Nomor Pengirim...">
+                <p class="glow-blue" style="font-size:10px;">TARGET INJECTION</p>
+                <input type="number" id="target" class="neon-field" placeholder="Nomor Target...">
+                <div class="payload-matrix">
+                    <button class="pl-btn" onclick="kernel.select(this, 'X-FORCE')">X-FORCE</button>
+                    <button class="pl-btn" onclick="kernel.select(this, 'FLEX-D')">FLEX-D</button>
+                    <button class="pl-btn" onclick="kernel.select(this, 'GOD-X')">GOD-X</button>
+                    <button class="pl-btn" onclick="kernel.select(this, 'FORCE-C')">FORCE-C</button>
+                </div>
+                <div class="terminal-box" id="terminal">> Waiting for deployment...</div>
+            </div>
+            <button class="btn-main-glow" style="margin-top:15px;" onclick="kernel.execute()">LUNCURKAN BUG 🚀</button>
+        </div>
+    </div>
+
+    <script>
+        const kernel = (() => {
+            const config = { user: "modderal", pass: "alpro2026", stars: 70 };
+            let selected = "";
+            const runStars = (cvs) => {
+                const ctx = cvs.getContext('2d'); let pts = [];
+                const resize = () => { cvs.width = cvs.parentElement.offsetWidth; cvs.height = cvs.parentElement.offsetHeight; };
+                resize();
+                class P {
+                    constructor() { this.x = Math.random()*cvs.width; this.y = Math.random()*cvs.height; this.vx = (Math.random()-0.5)*0.6; this.vy = (Math.random()-0.5)*0.6; }
+                    draw() { ctx.fillStyle = '#00d2ff'; ctx.beginPath(); ctx.arc(this.x, this.y, 1, 0, Math.PI*2); ctx.fill(); }
+                    up() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>cvs.width)this.vx*=-1; if(this.y<0||this.y>cvs.height)this.vy*=-1; }
+                }
+                for(let i=0; i<config.stars; i++) pts.push(new P());
+                const anim = () => {
+                    ctx.clearRect(0,0,cvs.width,cvs.height);
+                    pts.forEach((p, i) => {
+                        p.up(); p.draw();
+                        for(let j=i+1; j<pts.length; j++) {
+                            const d = Math.hypot(p.x-pts[j].x, p.y-pts[j].y);
+                            if(d<70) { ctx.strokeStyle=`rgba(0,210,255,${0.6-d/70})`; ctx.lineWidth=0.3; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke(); }
+                        }
+                    });
+                    requestAnimationFrame(anim);
+                };
+                anim();
+            };
+            return {
+                init: () => document.querySelectorAll('.star-canvas').forEach(runStars),
+                login: () => {
+                    if(document.getElementById('username').value === config.user && document.getElementById('password').value === config.pass) {
+                        document.getElementById('login-screen').style.display = 'none';
+                        document.getElementById('main-dashboard').style.display = 'block';
+                        document.querySelectorAll('.star-canvas').forEach(runStars);
+                    } else { alert("ACCESS DENIED"); }
+                },
+                select: (btn, name) => {
+                    selected = name; document.querySelectorAll('.pl-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+                    document.getElementById('terminal').innerHTML += `<br>> ${name} READY.`;
+                },
+                execute: () => {
+                    const s = document.getElementById('senderNum').value; const t = document.getElementById('target').value;
+                    if(!s || !t || !selected) return alert("DATA INCOMPLETE");
+                    document.getElementById('terminal').innerHTML = `> Injecting payload to ${t}...`;
+                    setTimeout(() => { alert("SUCCESS: BUG DELIVERED!"); }, 3000);
+                }
+            };
+        })();
+        window.onload = kernel.init;
+    </script>
+</body>
+</html>
